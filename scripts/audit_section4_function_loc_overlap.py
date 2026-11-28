@@ -229,8 +229,13 @@ def main():
 
     summary = [
         "=" * 70,
-        "SECTION 4 FUNCTION LOC OVERLAP AUDIT",
+        "SECTION 4 SEVEN-MODULE FUNCTION LOC OVERLAP AUDIT",
         "=" * 70,
+        "",
+        "Scope: Seven selected Rust standard library modules.",
+        "Modules: " + ", ".join(MODULES),
+        f"Rust source files: {totals['files']}",
+        "Note: This is a seven-module audit, not the full-libstd audit.",
         "",
     ]
 

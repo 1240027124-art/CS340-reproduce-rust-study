@@ -1,0 +1,78 @@
+======================================================================
+FULL LIBSTD UNSAFE FUNCTION LOC AUDIT
+======================================================================
+
+Historical commit: 2975a3c4befa8ad610da2e3c5f5de351d6d70a2b
+Rust source directory: /home/bzq0115/projects/CS340-reproduce-rust-study/projects/rust-2019-study/rust/src/libstd
+
+files: 376
+functions: 640
+raw_loc: 4895
+unique_loc: 4855
+duplicate_loc: 40
+overlap_files: 6
+overlap_pairs: 7
+invalid: 0
+
+OVERLAPPING FILE DETAILS
+======================================================================
+
+FILE: sys/redox/fast_thread_local.rs
+Functions: 4
+Raw LOC: 76
+Unique LOC: 66
+Duplicate LOC: 10
+Function 2 and Function 3: 71-80 (10 LOC)
+
+FILE: sys/unix/fast_thread_local.rs
+Functions: 3
+Raw LOC: 69
+Unique LOC: 59
+Duplicate LOC: 10
+Function 2 and Function 3: 74-83 (10 LOC)
+
+FILE: sys/wasm/mod.rs
+Functions: 4
+Raw LOC: 24
+Unique LOC: 23
+Duplicate LOC: 1
+Function 3 and Function 4: 317-317 (1 LOC)
+
+FILE: sys/windows/compat.rs
+Functions: 2
+Raw LOC: 28
+Unique LOC: 24
+Duplicate LOC: 4
+Function 1 and Function 2: 59-62 (4 LOC)
+
+FILE: sys/windows/thread_local.rs
+Functions: 9
+Raw LOC: 78
+Unique LOC: 73
+Duplicate LOC: 5
+Function 6 and Function 7: 212-215 (4 LOC)
+Function 6 and Function 8: 217-217 (1 LOC)
+
+FILE: sys_common/thread_local.rs
+Functions: 6
+Raw LOC: 95
+Unique LOC: 85
+Duplicate LOC: 10
+Function 5 and Function 6: 253-262 (10 LOC)
+
+INVALID INTERVAL DETAILS
+======================================================================
+
+======================================================================
+EXPECTED BASELINE CHECK
+======================================================================
+files: expected=376, actual=376, status=PASS
+functions: expected=640, actual=640, status=PASS
+raw_loc: expected=4895, actual=4895, status=PASS
+unique_loc: expected=4855, actual=4855, status=PASS
+duplicate_loc: expected=40, actual=40, status=PASS
+overlap_files: expected=6, actual=6, status=PASS
+overlap_pairs: expected=7, actual=7, status=PASS
+invalid: expected=0, actual=0, status=PASS
+
+FINAL STATUS: PASS

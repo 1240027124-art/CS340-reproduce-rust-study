@@ -85,7 +85,7 @@ def main():
     total_lexer_only = 0
     total_grep_only = 0
 
-    report.append("SECTION 4 - UNSAFE FUNCTION DISCREPANCY REPORT")
+    report.append("SECTION 4 - SEVEN-MODULE UNSAFE FUNCTION DISCREPANCY REPORT")
     report.append("=" * 75)
 
     for module in MODULES:
@@ -148,8 +148,10 @@ def main():
                     report.append("Context:")
 
                     for number in range(start, end + 1):
+                        context_line = lines[number - 1].rstrip()
                         report.append(
-                            f"{number:5}: {lines[number - 1].rstrip()}"
+                            f"{number:5}:" +
+                            (f" {context_line}" if context_line else "")
                         )
 
         report.append("")
@@ -173,7 +175,7 @@ def main():
         f"Lexer-only detections: {total_lexer_only}",
         f"Grep-only detections: {total_grep_only}",
         "",
-        "Scope: All seven Rust standard library modules.",
+        "Scope: Seven selected Rust standard library modules (326 Rust files). This is a legacy Grep comparison, not the full-libstd audit.",
     ])
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)

@@ -301,12 +301,6 @@ def extract_unsafe_fn(lines):
             i = comment_end
             continue
 
-        macro_end = _skip_macro_definition(text, i)
-
-        if macro_end is not None:
-            i = macro_end
-            continue
-
         raw_end = _skip_raw_string(text, i)
 
         if raw_end is not None:
@@ -378,7 +372,16 @@ def extract_unsafe_fn(lines):
 
                         has_name = (
                             name_start < length
-                            and _identifier_char(text[name_start])
+                            and (
+                                _identifier_char(text[name_start])
+                                or (
+                                    text[name_start] == "$"
+                                    and name_start + 1 < length
+                                    and _identifier_char(
+                                        text[name_start + 1]
+                                    )
+                                )
+                            )
                         )
 
                         if has_name:

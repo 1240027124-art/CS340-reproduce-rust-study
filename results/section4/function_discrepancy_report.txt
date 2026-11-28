@@ -1,4 +1,4 @@
-SECTION 4 - UNSAFE FUNCTION DISCREPANCY REPORT
+SECTION 4 - SEVEN-MODULE UNSAFE FUNCTION DISCREPANCY REPORT
 ===========================================================================
 
 MODULE: collections
@@ -90,60 +90,6 @@ Context:
    22: unsafe extern "C" fn tcs_init(secondary: bool) {
    23:
    24:
-
-FILE: projects/rust-2019-study/rust/src/libstd/sys/sgx/abi/usercalls/raw.rs
-Lexer: 1
-Original grep: 6
-
-[GREP_ONLY] Line 175
-Preliminary classification: POSSIBLE_MACRO_TEMPLATE
-Source:         pub unsafe fn $f($n1: $t1, $n2: $t2, $n3: $t3, $n4: $t4) -> $r {
-Context:
-  173:         #[unstable(feature = "sgx_platform", issue = "56975")]
-  174:         #[inline(always)]
-  175:         pub unsafe fn $f($n1: $t1, $n2: $t2, $n3: $t3, $n4: $t4) -> $r {
-  176:             ReturnValue::from_registers(stringify!($f), do_usercall(
-  177:                 rtunwrap!(Some, NonZeroU64::new(Usercalls::$f as Register)),
-
-[GREP_ONLY] Line 191
-Preliminary classification: POSSIBLE_MACRO_TEMPLATE
-Source:         pub unsafe fn $f($n1: $t1, $n2: $t2, $n3: $t3) -> $r {
-Context:
-  189:         #[unstable(feature = "sgx_platform", issue = "56975")]
-  190:         #[inline(always)]
-  191:         pub unsafe fn $f($n1: $t1, $n2: $t2, $n3: $t3) -> $r {
-  192:             ReturnValue::from_registers(stringify!($f), do_usercall(
-  193:                 rtunwrap!(Some, NonZeroU64::new(Usercalls::$f as Register)),
-
-[GREP_ONLY] Line 207
-Preliminary classification: POSSIBLE_MACRO_TEMPLATE
-Source:         pub unsafe fn $f($n1: $t1, $n2: $t2) -> $r {
-Context:
-  205:         #[unstable(feature = "sgx_platform", issue = "56975")]
-  206:         #[inline(always)]
-  207:         pub unsafe fn $f($n1: $t1, $n2: $t2) -> $r {
-  208:             ReturnValue::from_registers(stringify!($f), do_usercall(
-  209:                 rtunwrap!(Some, NonZeroU64::new(Usercalls::$f as Register)),
-
-[GREP_ONLY] Line 222
-Preliminary classification: POSSIBLE_MACRO_TEMPLATE
-Source:         pub unsafe fn $f($n1: $t1) -> $r {
-Context:
-  220:         #[unstable(feature = "sgx_platform", issue = "56975")]
-  221:         #[inline(always)]
-  222:         pub unsafe fn $f($n1: $t1) -> $r {
-  223:             ReturnValue::from_registers(stringify!($f), do_usercall(
-  224:                 rtunwrap!(Some, NonZeroU64::new(Usercalls::$f as Register)),
-
-[GREP_ONLY] Line 236
-Preliminary classification: POSSIBLE_MACRO_TEMPLATE
-Source:         pub unsafe fn $f() -> $r {
-Context:
-  234:         #[unstable(feature = "sgx_platform", issue = "56975")]
-  235:         #[inline(always)]
-  236:         pub unsafe fn $f() -> $r {
-  237:             ReturnValue::from_registers(stringify!($f), do_usercall(
-  238:                 rtunwrap!(Some, NonZeroU64::new(Usercalls::$f as Register)),
 
 FILE: projects/rust-2019-study/rust/src/libstd/sys/sgx/alloc.rs
 Lexer: 6
@@ -273,43 +219,19 @@ Context:
    87:                                     info: *mut libc::siginfo_t,
    88:                                     _data: *mut libc::c_void) {
 
-FILE: projects/rust-2019-study/rust/src/libstd/sys/unix/weak.rs
-Lexer: 1
-Original grep: 3
-
-[GREP_ONLY] Line 71
-Preliminary classification: POSSIBLE_MACRO_TEMPLATE
-Source:         unsafe fn $name($($arg_name: $t),*) -> $ret {
-Context:
-   69: macro_rules! syscall {
-   70:     (fn $name:ident($($arg_name:ident: $t:ty),*) -> $ret:ty) => (
-   71:         unsafe fn $name($($arg_name: $t),*) -> $ret {
-   72:             use super::os;
-   73:
-
-[GREP_ONLY] Line 89
-Preliminary classification: POSSIBLE_MACRO_TEMPLATE
-Source:         unsafe fn $name($($arg_name:$t),*) -> $ret {
-Context:
-   87: macro_rules! syscall {
-   88:     (fn $name:ident($($arg_name:ident: $t:ty),*) -> $ret:ty) => (
-   89:         unsafe fn $name($($arg_name:$t),*) -> $ret {
-   90:
-   91:
-
 FILE: projects/rust-2019-study/rust/src/libstd/sys/windows/compat.rs
-Lexer: 0
+Lexer: 2
 Original grep: 1
 
-[GREP_ONLY] Line 46
+[LEXER_ONLY] Line 59
 Preliminary classification: POSSIBLE_MACRO_TEMPLATE
-Source:         pub unsafe fn $symbol($($argname: $argtype),*) -> $rettype {
+Source:             unsafe extern "system" fn fallback($($argname: $argtype),*)
 Context:
-   44:     )*) => ($(
-   45:         #[allow(unused_variables)]
-   46:         pub unsafe fn $symbol($($argname: $argtype),*) -> $rettype {
-   47:             use crate::sync::atomic::{AtomicUsize, Ordering};
-   48:             use crate::mem;
+   57:                                           fallback as usize)
+   58:             }
+   59:             unsafe extern "system" fn fallback($($argname: $argtype),*)
+   60:                                                -> $rettype {
+   61:                 $($body);*
 
 FILE: projects/rust-2019-study/rust/src/libstd/sys/windows/fs.rs
 Lexer: 1
@@ -339,15 +261,15 @@ Context:
   202:                                           dwReason: c::DWORD,
   203:                                           pv: c::LPVOID) {
 
-MODULE LEXER TOTAL: 527
+MODULE LEXER TOTAL: 536
 MODULE GREP TOTAL: 523
-MODULE DIFFERENCE: 4
+MODULE DIFFERENCE: 13
 
 MODULE: thread
 ---------------------------------------------------------------------------
 
 FILE: projects/rust-2019-study/rust/src/libstd/thread/local.rs
-Lexer: 8
+Lexer: 9
 Original grep: 7
 
 [LEXER_ONLY] Line 392
@@ -370,27 +292,17 @@ Context:
   469:
   470:
 
-[GREP_ONLY] Line 162
-Preliminary classification: POSSIBLE_MACRO_TEMPLATE
-Source:             unsafe fn __getit() -> $crate::option::Option<
-Context:
-  160:             fn __init() -> $t { $init }
-  161:
-  162:             unsafe fn __getit() -> $crate::option::Option<
-  163:                 &'static $crate::cell::UnsafeCell<
-  164:                     $crate::option::Option<$t>>>
-
-MODULE LEXER TOTAL: 9
+MODULE LEXER TOTAL: 10
 MODULE GREP TOTAL: 8
-MODULE DIFFERENCE: 1
+MODULE DIFFERENCE: 2
 
 ===========================================================================
 FINAL SUMMARY
 ===========================================================================
-Lexer total: 577
+Lexer total: 587
 Original grep total: 572
-Difference: 5
-Lexer-only detections: 16
-Grep-only detections: 11
+Difference: 15
+Lexer-only detections: 17
+Grep-only detections: 2
 
-Scope: All seven Rust standard library modules.
+Scope: Seven selected Rust standard library modules (326 Rust files). This is a legacy Grep comparison, not the full-libstd audit.

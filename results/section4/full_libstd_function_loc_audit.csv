@@ -1,0 +1,14 @@
+Module,Rust_Files,Unsafe_Functions,Raw_Function_LOC,Unique_Function_LOC,Duplicate_LOC,Files_With_Overlap,Overlap_Pairs,Invalid_Intervals
+(root),21,15,116,116,0,0,0,0
+collections,6,10,73,73,0,0,0,0
+ffi,3,4,18,18,0,0,0,0
+io,9,16,79,79,0,0,0,0
+net,7,2,6,6,0,0,0,0
+os,46,0,0,0,0,0,0,0
+prelude,2,0,0,0,0,0,0,0
+sync,17,13,149,149,0,0,0,0
+sys,239,536,4071,4041,30,5,6,0
+sys_common,22,34,200,190,10,1,1,0
+tests,2,0,0,0,0,0,0,0
+thread,2,10,183,183,0,0,0,0
+TOTAL,376,640,4895,4855,40,6,7,0

@@ -1,14 +1,19 @@
 ======================================================================
-SECTION 4 FUNCTION LOC OVERLAP AUDIT
+SECTION 4 SEVEN-MODULE FUNCTION LOC OVERLAP AUDIT
 ======================================================================
 
+Scope: Seven selected Rust standard library modules.
+Modules: collections, io, net, os, sync, sys, thread
+Rust source files: 326
+Note: This is a seven-module audit, not the full-libstd audit.
+
 files: 326
-functions: 577
-raw_loc: 4442
-unique_loc: 4416
-duplicate_loc: 26
-overlap_files: 4
-overlap_pairs: 5
+functions: 587
+raw_loc: 4561
+unique_loc: 4531
+duplicate_loc: 30
+overlap_files: 5
+overlap_pairs: 6
 invalid: 0
 
 OVERLAPPING FILE DETAILS
@@ -34,6 +39,13 @@ Raw LOC: 24
 Unique LOC: 23
 Duplicate LOC: 1
 Overlap: Function 3 and Function 4: 317-317 (1 LOC)
+
+FILE: sys/windows/compat.rs
+Functions: 2
+Raw LOC: 28
+Unique LOC: 24
+Duplicate LOC: 4
+Overlap: Function 1 and Function 2: 59-62 (4 LOC)
 
 FILE: sys/windows/thread_local.rs
 Functions: 9
