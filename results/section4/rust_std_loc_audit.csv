@@ -1,0 +1,8 @@
+Module,Unsafe_Functions,Unsafe_Regions,Unsafe_Traits,Legacy_Unsafe_LOC,Corrected_Region_Interval_LOC,Corrected_Function_Interval_LOC,Corrected_Interval_LOC_Sum,Total_LOC,Invalid_Region_Intervals,Invalid_Function_Intervals
+collections,10,24,0,76,130,43,173,6024,0,0
+io,16,9,0,67,46,79,125,5362,0,0
+net,2,4,0,14,8,6,14,5547,0,0
+os,0,13,0,26,52,0,52,3762,0,0
+sync,13,112,0,259,670,108,778,7662,0,0
+sys,523,562,2,2679,3088,3399,6487,32755,1,0
+thread,8,12,0,46,65,100,165,1377,0,0

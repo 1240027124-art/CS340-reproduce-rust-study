@@ -1,3 +1,17 @@
+HISTORICAL AUDIT - SUPERSEDED
+
+This report is retained for research provenance.
+It used an earlier lexer version and covered only
+the 11 immediate libstd subdirectories (355 files).
+It excluded the 21 Rust files in the libstd root.
+
+The final full-libstd audit is available in:
+  full_libstd_function_loc_audit.csv
+  full_libstd_function_loc_audit_report.txt
+
+The associated rust_std_full_lexer_audit.csv is
+also a historical result, not the final baseline.
+
 SECTION 4 - FULL LIBSTD UNSAFE FUNCTION AUDIT
 
 Experiment:
