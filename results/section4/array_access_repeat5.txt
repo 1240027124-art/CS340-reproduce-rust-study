@@ -1,0 +1,20 @@
+Section 4 - Reasons of Usage
+Experiment: Array Access
+Toolchain: nightly-2019-07-03
+
+Run,Safe(ns/iter),Unsafe(ns/iter)
+1,188480,27475
+2,193867,27493
+3,184673,27971
+4,197225,27998
+5,193380,27945
+
+Average Safe: 191525 ns/iter
+Average Unsafe: 27776.4 ns/iter
+
+Observed average time reduction: 85.50%
+Observed speed ratio: 6.90x
+
+Note:
+Five repeated cargo bench invocations.
+All runs completed successfully.

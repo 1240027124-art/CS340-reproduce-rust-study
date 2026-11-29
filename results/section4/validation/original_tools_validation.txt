@@ -1,0 +1,33 @@
+========== COMMENT REMOVER VALIDATION ==========
+[PASS] Output matches reference
+
+========== UNSAFE BLOCK VALIDATION ==========
+47,49
+54,56
+59,61
+71,75
+85,90
+95,99
+107,107
+202,204
+218,264
+286,288
+391,393
+698,702
+830,830
+849,852
+887,889
+Extracted block count:
+15
+
+========== UNSAFE FUNCTION VALIDATION ==========
+15,19
+21,24
+34,38
+41,41
+Extracted function count:
+4
+
+========== CORRECTED LOC ==========
+15 95
+4 15

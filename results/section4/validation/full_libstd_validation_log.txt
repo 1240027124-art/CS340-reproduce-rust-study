@@ -1,0 +1,33 @@
+[PASS] Historical Rust dataset verified
+[PASS] Comment remover found
+[PROGRESS] 50/376 files
+[PROGRESS] 100/376 files
+[PROGRESS] 150/376 files
+[PROGRESS] 200/376 files
+[PROGRESS] 250/376 files
+[PROGRESS] 300/376 files
+[PROGRESS] 350/376 files
+[PROGRESS] 376/376 files
+[PASS] files: expected=376, actual=376
+[PASS] functions: expected=640, actual=640
+[PASS] raw_loc: expected=4895, actual=4895
+[PASS] unique_loc: expected=4855, actual=4855
+[PASS] duplicate_loc: expected=40, actual=40
+[PASS] overlap_files: expected=6, actual=6
+[PASS] overlap_pairs: expected=7, actual=7
+[PASS] invalid: expected=0, actual=0
+
+========== FINAL TOTALS ==========
+files: 376
+functions: 640
+raw_loc: 4895
+unique_loc: 4855
+duplicate_loc: 40
+overlap_files: 6
+overlap_pairs: 7
+invalid: 0
+
+CSV: /home/bzq0115/projects/CS340-section4-validation/results/section4/full_libstd_function_loc_audit.csv
+REPORT: /home/bzq0115/projects/CS340-section4-validation/results/section4/full_libstd_function_loc_audit_report.txt
+
+[PASS] Full libstd audit completed successfully
