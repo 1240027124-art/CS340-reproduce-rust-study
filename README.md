@@ -1,388 +1,260 @@
-# The dataset, analysis scripts and bug detectors for PLDI 2020 Artifact Evaluation
+# CS340 Operating Systems - Research Paper Replication
 
-Version: 1.1\
-Update:  April 17, 2020\
-Paper:   Understanding Memory and Thread Safety Practices and Issues in Real-World Rust Programs
+## 1. Project Overview
+This repository contains the artifact and reproduction scripts for the PLDI 2020 paper:
+**Understanding Memory and Thread Safety Practices and Issues in Real-World Rust Programs**
 
-This document is to help users make use of the dataset we collected and 
-reproduce the results we reported in our submission. It contains the 
-following descriptions:
+**Original Repository:** [https://github.com/system-pclub/rust-study](https://github.com/system-pclub/rust-study)
+**Original Commit Used:** `403b06f` (included as a git submodule in `original-code/`)
 
+**Our Group's Reproduction Goals:**
 
+1. **Section 4:** Reproduce historical unsafe usage statistics and Safe vs. Unsafe performance experiments.
+2. **Section 7:** Demonstrate Use-After-Free detection using Miri as a modern dynamic-analysis alternative to the original static detector.
+3. **Section 4 Extensions:** Optimize the counting pipeline, correct LOC calculations, develop lexer-based extractors, and analyze overlapping source-code intervals.
+4. **Section 7 Extension:** Investigate Data Race detection using a custom multi-threaded Rust program.
 
-## 0. Artifact Expectation
+## 2. Environment Setup
+To ensure reproducibility, we provide a setup script to configure the environment.
+- **Section 4 OS:** Ubuntu 24.04.5 LTS (WSL2)
+- **Section 7 OS:** Ubuntu 20.04.6 LTS (Focal Fossa)
+- **Section 4 Python:** Python 3.12.3
+- **Section 4 Compiler:** GCC 13.3.0
+- **Historical Rust Toolchain:** nightly-2019-07-03 (Section 4 benchmarks)
+- **Rust Toolchain (Stable):** rustc 1.100.0 (Pinned via `rust-toolchain.toml`)
+- **Rust Toolchain (Nightly for Miri):** nightly-2026-11-19 (Required for the UAF demo)
 
-The information of our collected data is released in an excel file. The scripts 
-and the bug detectors are released in a virtual machine that is created 
-using Virtual Box 5.1.38. We expect users to use a Virtual Box of this version
-or higher to start the VM.
-
-
-
-## 1. Artifact Overview
-
-Our paper presents an empirical study of safety practices and safety issues 
-in Rust. For artifact evaluation, we release 1) the study results of sampled 
-unsafe usages, 2) the study results of collected memory and concurrency bugs, 
-3) the scripts to compute the numbers and plot the figures in our paper, 
-and 4) the bug detectors we built.
-
-In total, we sampled 850 unsafe code usages, 70 memory bugs and 100 concurrency 
-bugs from five open-source Rust projects, five widely-used Rust libraries, 
-two online security databases, and the Rust standard library. The origin of 
-our studied bugs/usages/issues and our detailed labeling of them are released 
-using a Google Sheet file "artifact.xlsx" 
-(https://docs.google.com/spreadsheets/d/1GWbiPSBCIbqH2g3Vzc-o2XdxOskXyDhkJjNUjFi1pzs/edit?usp=sharing). 
-All columns and tabs discussed later are inside the Google Sheet file, unless 
-otherwise specified. 
-
-Our analysis scripts and bug detectors we created are open-sourced on 
-GitHub at https://github.com/system-pclub/rust-study.git. To facilitate the 
-production of our results, we also release a virtual machine. In the VM, 
-we have installed all the required libraries, checked out our code, and 
-downloaded the analyzed data. The user name of the virtual machine is "user" 
-and the password is "123". 
-
-
-
-## 2. Background and Related Work (Section 2)
-
-
-Figure 1. The figure can be plotted by executing the following commands 
-in the VM: 
-```
-cd ~/pldi-2020/rust-study/section-2-background-and-related-work/Figure-1
-./plot_Figure_1.sh
-```
-The raw data is available at \
-https://github.com/system-pclub/rust-study/blob/master/section-2-background-and-related-work/Figure-1/data_rust_history.tab \
-The detailed explanation of the raw data format is available at\
-https://github.com/system-pclub/rust-study/tree/master/section-2-background-and-related-work/Figure-1
-
-
-Figure 2. The figure can be plotted by executing the following commands 
-in the VM: 
-```
-cd ~/pldi-2020/rust-study/section-2-background-and-related-work/Figure-2
-./plot_Figure_2.sh
-```
-The raw data is available at \
-https://github.com/system-pclub/rust-study/tree/master/section-2-background-and-related-work/Figure-2/raw_data \
-The detailed explanation of the raw data format is available at \
-https://github.com/system-pclub/rust-study/tree/master/section-2-background-and-related-work/Figure-2
-
-Lines 196-197. "Among the 170 bugs, 145 of them were fixed after 2016."
-The raw data about when each collected bug was fixed is released in column "D" 
-of tab "section-5-memory", column "E" of tab "section-6.1-blocking", 
-and column "E" of tab "section-6.2-non-blocking". 
-
-
-
-## 3. Application and Methodology (Section 3)
-
-
-Table 1. We combined the information of the five libraries in one row. 
-The detailed information of the five libraries is in tab "section-3". 
-
-Line 418. "In total, we studied 70 memory and 100 concurrency bugs." 
-The commit numbers and the CVE numbers of our collected bugs are released 
-in column "B" of tab "section-5-memory", column "B" of tab 
-"section-6.1-blocking", and column "B" of tab "section-6.2-non-blocking".
-
-
-
-## 4. Unsafe Usages (Section 4)
-
-
-Lines 428 - 434. "We found 4990 unsafe usages in our studied applications in 
-Table 1, including 3665 unsafe code regions, 1302 unsafe functions, 
-and 23 unsafe traits. In Rust’s standard library (Rust std for short), 
-we found 1581 unsafe code regions, 861 unsafe functions, and 12 unsafe traits." 
-The detailed numbers are in tab "section-4-stat". They can be generated 
-by executing the following commands in the VM: 
-```
-cd ~/pldi-2020/rust-study/section-4-unsafe-usages/unsafe-statisitcs/src_parser
-./run_all.sh
+For Section 7 and the Miri demonstrations, run the following setup script. Section 4 uses the separate setup scripts described in Part A.
+```bash
+chmod +x setup_env.sh
+./setup_env.sh
 ```
 
-Lines 436 - 441. "We randomly select 600 unsafe usages from our studied 
-applications, including 400 interior unsafe usages and 200 unsafe 
-functions." The sampled unsafe usages 
-are in tab "section-4.1-usage".
+## 3. How to Run
+### Part A: Reproducing Unsafe Usages (Section 4)
 
-Lines 441 - 442. "We also studied 250 interior unsafe usages in Rust std". 
-The sampled interior unsafe usages from Rust std are in tab "section-4.3-interior-std". 
-The commit number for the studied Rust version is 2975a3c4befa8ad610da2e3c5f5de351d6d70a2b.
+Tested on Ubuntu 24.04.5 LTS (WSL2), Python 3.12.3,
+GCC 13.3.0 and Rust nightly-2019-07-03.
 
-Lines 451 - 453. "Most of them (66%) are for (unsafe) memory operations, such as 
-raw pointer manipulation and type casting. Calling unsafe functions counts for 29% 
-of the total unsafe usages." The detailed numbers are in column "F", column "P" 
-and column "X" of tab "section-4.1-usage".
+Run from the repository root:
 
-Lines 459 - 461. "To understand the reasons why programmers use unsafe code, 
-we further analyze the purposes of our studied 600 unsafe usages." The detailed 
-numbers are in columns "Z" - "AE" of tab "section-4.1-usage".
-
-Lines 468 - 471. "Our experiments show that unsafe memory copy with 
-ptr::copy_nonoverlapping() is 23% faster than the slice::copy_from_slice() in some case." 
-The performance results can be obtained by executing the following command in 
-the VM: 
-```
-cd ~/pldi-2020/rust-study/section-4-unsafe-usages/section-4-1-reasons-of-usage/mem-copy
-cargo bench
+```bash
+bash scripts/setup_section4_env.sh
+bash scripts/setup_section4_datasets.sh
+bash scripts/run_section4_apps.sh
+bash scripts/run_section4_redox.sh
+python3 scripts/summarize_section4_redox.py
+python3 scripts/summarize_section4_apps.py
 ```
 
-Lines 471 - 473. "Unsafe memory access with slice::get_ unchecked() is 4-5× 
-faster than the safe memory access with boundary checking."  The performance 
-results can be obtained by executing the following command in the VM. 
+For performance benchmarks, extensions, validation and
+complete reproduction instructions, see the
+[Section 4 detailed README](results/section4/README.md).
+
+### Part B: Running the UAF Demo (Section 7)
+
+Instead of the original static detector, we reproduced the Use-After-Free detection using **Miri**, the official Rust interpreter for detecting undefined behavior.
+
+To reproduce the UAF detection, run the following commands:
+```bash
+# 1. Enter the demo directory
+cd bugs/uaf/uaf_demo
+
+# 2. (Optional) Ensure the Miri component is installed
+rustup component add miri --toolchain nightly-2026-11-19
+
+# 3. Run Miri to detect the Use-After-Free bug
+cargo +nightly-2026-11-19 miri run
 ```
-cd ~/pldi-2020/rust-study/section-4-unsafe-usages/section-4-1-reasons-of-usage/array-access
-cargo bench
+(Note: Miri requires a nightly Rust toolchain. The specific nightly version used here is 2026-11-19).
+
+## 4. Expected Outputs
+All raw logs and results from our experiments are saved in the `results/` directory (or specific project directories).
+
+### Part A Output: Section 4
+
+#### A1. Unsafe Usage Statistics
+
+| Dataset Scope | Unsafe Functions | Unsafe Regions | Unsafe Traits |
+|---|---:|---:|---:|
+| Original paper: applications and libraries | 1302 | 3665 | 23 |
+| Reproduction: excluding embedded Rust in Redox | 1146 | 2707 | 17 |
+| Reproduction: full Redox repository | 5167 | 6217 | 44 |
+| Original paper: Rust standard libraries | 861 | 1581 | 12 |
+| Reproduction: Rust standard libraries | 852 | 1581 | 12 |
+
+All ten historical projects were analyzed. Two Redox scopes
+are reported because embedded Rust affects the totals.
+The standard library region and trait counts match the paper,
+while the function count differs by nine.
+
+#### A2. Safe vs. Unsafe Performance
+
+| Benchmark | Safe (ns/iter) | Unsafe (ns/iter) | Speedup | Time Reduction |
+|---|---:|---:|---:|---:|
+| Memory Copy | 1815.4 | 1312.6 | 1.38x | 27.70% |
+| Array Access | 191525 | 27776.4 | 6.90x | 85.50% |
+| Array Offset | 188407.8 | 27376.6 | 6.88x | 85.47% |
+
+Each benchmark was repeated five times. These results show
+performance benefits in selected workloads, not universal
+speedups for all Rust programs.
+
+
+#### A3. Extension: Fast Counter Optimization
+
+| Project | Original Mean (s) | Fast Mean (s) | Speedup | Counts Match |
+|---|---:|---:|---:|---|
+| rand | 3.142 | 1.658 | 1.90x | PASS |
+| rayon | 5.147 | 2.800 | 1.84x | PASS |
+| servo | 33.005 | 17.368 | 1.90x | PASS |
+
+Each method was tested three times per project.
+The optimized count-only pipeline reduced execution time
+by 45.61%-47.38% while preserving unsafe usage counts.
+
+#### A4. Extension: LOC Correction and Lexer-Based Analysis
+
+We corrected the original numerical interval calculation
+and developed lexer-based extraction methods.
+
+| Full libstd Audit Metric | Result |
+|---|---:|
+| Rust source files | 376 |
+| Unsafe function definitions or templates | 640 |
+| Raw function LOC | 4895 |
+| Unique function LOC | 4855 |
+| Duplicate LOC | 40 |
+| Files with overlapping intervals | 6 |
+| Overlap pairs | 7 |
+| Invalid function intervals | 0 |
+
+The separate legacy LOC audit detected one invalid region
+interval. The lexer is not a complete Rust compiler parser.
+
+#### A5. Independent Reproduction Validation
+
+All 11 historical dataset revisions were verified.
+All 20 Python unit tests passed. Application statistics,
+both Redox scopes and LOC audits were reproduced in a
+separate repository clone.
+
+Fully automated provisioning on a new system remains unverified.
+
+- [Detailed Section 4 results](results/section4/README.md)
+- [Independent validation logs](results/section4/validation/)
+
+#### A6. Experimental Output Screenshots
+
+Screenshots of the recorded experimental results and validation outputs.
+
+<details>
+<summary>Unsafe Usage Statistics</summary>
+
+![Unsafe Usage Statistics](results/section4/screenshots/01_unsafe_usage_statistics.png)
+
+</details>
+
+<details>
+<summary>Rust Standard Library Statistics</summary>
+
+![Rust Standard Library Statistics](results/section4/screenshots/02_rust_std_statistics.png)
+
+</details>
+
+<details>
+<summary>Memory Copy and Array Access</summary>
+
+![Memory Copy and Array Access](results/section4/screenshots/03a_memory_copy_array_access.png)
+
+</details>
+
+<details>
+<summary>Array Offset</summary>
+
+![Array Offset](results/section4/screenshots/03b_array_offset.png)
+
+</details>
+
+<details>
+<summary>Fast Counter Extension</summary>
+
+![Fast Counter Extension](results/section4/screenshots/04_fast_counter_extension.png)
+
+</details>
+
+<details>
+<summary>LOC Correction</summary>
+
+![LOC Correction](results/section4/screenshots/05_loc_correction.png)
+
+</details>
+
+<details>
+<summary>Full libstd Audit</summary>
+
+![Full libstd Audit](results/section4/screenshots/06_full_libstd_audit.png)
+
+</details>
+
+<details>
+<summary>Independent Validation</summary>
+
+![Independent Validation](results/section4/screenshots/07_independent_validation.png)
+
+</details>
+
+### Part B Output:
+
+When running the Miri command, the terminal will output an Undefined Behavior (UB) error indicating that a pointer is being dereferenced after its memory has been freed.
+
+The output will look similar to this:
+```text
+2 |     let a = Box::new(100);
+  |             ^^^^^^^^^^^^^^
+help: alloc307 was deallocated here:
+ --> src/main.rs:5:33
+5 |     let _ = Box::from_raw(p);
+
+error: aborting due to 1 previous error
+Command exited with non-zero status 1
+Command being timed: "cargo +nightly-2026-11-19 miri run"
+(Followed by system time and memory usage statistics)
 ```
+We have provided a screenshot of our successful run at `bugs/uaf/miri_output.png`.
 
-Lines 473 - 475. "Traversing an array by pointer computing (ptr::offset()) 
-and dereferencing is also 4-5× faster than the safe array access with boundary checking." 
-The performance results can be obtained by executing the following command in 
-the VM:
+## 5. Deviations from the Original Paper
+To adapt the 2020 PLDI paper's artifact to modern environments, we made the following deviations.
+
+| Item | Original Paper Setting | Our Setting | Reason for Deviation |
+| :--- | :--- | :--- | :--- |
+| **OS / Environment** | Original VirtualBox VM | Ubuntu 24.04.5 WSL2 / Ubuntu 20.04.6 LTS | Modern environment compatibility. |
+| **Rust Version** | Historical Rust toolchain | nightly-2019-07-03 / stable 1.100.0 / nightly-2026-11-19 | Historical benchmarks and modern Miri support. |
+| **UAF Detection Tool** | Original static detector built by authors | **Miri** (Dynamic interpreter) | The original static detector had strict dependencies on old compiler versions. We used Miri as an alternative to demonstrate UAF detection effectively. |
+| **Project Scale** | 5 OS/Applications, 5 libraries | Section 4: all ten historical projects | Two Redox scopes were evaluated separately. |
+| **Experiment Scope** | Original Section 4 and Section 7 experiments | Automated Section 4 experiments and Miri-based demonstrations | Manual labeling studies were not independently reproduced. |
+
+## 6. Group Contributions
+
+- **[Zhang Airan] [1240034584]**: Project management, README documentation, environment setup, Part B (Miri UAF demo execution), and Extension (Data Race detection).
+- **[Bu Ziqian] [1240026374]**: Section 4 reproduction, historical dataset preparation, unsafe usage statistics, Safe vs. Unsafe performance benchmarks, Fast Counter optimization, LOC correction, lexer-based extraction, full libstd audit, interval overlap analysis, regression testing, independent reproduction validation, and Section 4 documentation.
+- **[Wang Yuhan] [1240027124]**: Assistance Part B, literature review, visual design, and presentation slide preparation.
+- **[Zhu Linye] [1240022621]**: Critical analysis of limitations and final report writing.
+
+## 7. Licenses and Acknowledgments
+This project reuses the code and dataset from the original authors. The original code is licensed under the MIT License and Apache License 2.0 (see `LICENSE-MIT` and `LICENSE-APACHE` in this repository).
+We acknowledge the authors of the PLDI 2020 paper for providing the dataset and the original bug detectors.
+
+## 8. Extension Experiment (Beyond the Paper)
+To extend the original paper's work, we explored whether dynamic detection tools could catch **concurrency bugs** (which cause severe system crashes). We created a multi-threaded Rust program (`bugs/race_demo/`) that intentionally performs non-atomic reads and writes via raw pointers.
+
+To run the extension experiment:
+```bash
+cd bugs/race_demo
+cargo +nightly-2026-11-19 miri run
 ```
-cd ~/pldi-2020/rust-study/section-4-unsafe-usages/section-4-1-reasons-of-usage/array-offset
-cargo bench
-```
+**Expected Output:**
+Miri successfully detected the Data Race and aborted with the following error:
+`error: Undefined Behavior: Data race detected between (1) non-atomic read on thread 'unnamed-1' and (2) non-atomic write on thread 'unnamed-2'`
 
-Lines 479 - 483. "One interesting finding is that programmers sometimes mark a 
-function as unsafe just as a warning of possible dangers in using this function, 
-and removing these unsafe will not cause any compile errors (32 or 5% of the 
-unsafe usages we studied). 
-For 21 of them, programmer mark a function as unsafe for consistency...
-For the rest, programmers use unsafe to give a warning of possible dangers in using this function."
-The detailed labels are in column "X", column "AD" and column "AE" of tab 
-"section-4.1-usage". 
-
-Lines 484 - 485. "Five unsafe usages in our studied applications and 50 
-in Rust std are for labeling struct constructors." The detailed labels are 
-in column "AH" of tab "section-4.1-usage". 
-
-Lines 517 - 519. "We analyzed 108 randomly selected commit logs that 
-contain cases where unsafe is removed (130 cases in total)." The detailed 
-information of sampled removal cases is available in tab "section-4.2-remove".
-
-Lines 519 - 522. "The purposes of these unsafe code removals include improving 
-memory safety (61%), better code structure (24%), improving thread safety (10%), 
-bug fixing (3%), and removing unnecessary usages (2%)." The detailed labels 
-about why each case is removed are in columns "G" - "K" of tab 
-"section-4.2-remove".
-
-Lines 523 - 527. "Among our analyzed commit logs, 43 cases completely change 
-unsafe code to safe code. The remaining cases change unsafe code to interior 
-unsafe code, with 48 interior unsafe functions in Rust std, 29 self-implemented 
-interior unsafe functions, and 10 third-parity interior unsafe functions." 
-The detailed labels for each case are listed in columns "M" - "P" of tab 
-"section-4.2-remove".
-
-Lines 563 - 565. "For example, 69% of interior unsafe code regions require 
-valid memory space or valid UTF-8 characters. 15% require conditions in 
-lifetime or ownership." Cases where memory-related checks are conducted 
-are labeled in column "J" of tab "section-4.3-interior-std", and cases 
-where lifetime/ownership-related checks are conducted are labeled in 
-column "O". 
-
-Lines 567 - 569. "Surprisingly, Rust std does not perform any explicit 
-condition checking in most of its interior unsafe functions (58%)." Cases 
-where developers perform explicit checks are labeled in column "U" of 
-tab "section-4.3-interior-std", and cases where no explicit checks are 
-conducted are labeled in column "V". 
-
-Lines 576 - 579. "After understanding std interior unsafe functions, 
-we inspect 400 sampled interior unsafe functions in our studied 
-applications. We have similar findings from these application-written 
-interior unsafe functions." The sampled interior unsafe functions are 
-listed in tab "section-4.3-interior-app".
-
-Lines 580 - 591. "Worth noticing is that we identified 19 cases where 
-interior unsafe code is improperly encapsulated, including five from 
-the std and 14 from the applications. Although they have not caused any 
-real bugs in the applications we studied, they may potentially cause 
-safety issues if they are not used properly. Four of them do not perform 
-any checking of return values from external library function calls. Four 
-directly dereference input parameters or use them directly as indices 
-to access memory without any boundary checking. Other cases include
-not checking the validity of function pointers, using type casting to 
-change objects’ lifetime to static, and potentially accessing uninitialized 
-memory." The identified cases are listed in tab "section-4.3-interior-bad".
-
-
-## 5. Memory Safety Issues (Section 5)
-
-All numbers in this section are in tab "section-5-memory".
-
-Table 2.  The detailed labels for each bug can be found in columns "F" - 
-"T".
-
-Lines 681 - 684. "17 out of 21 bugs in this category follow the same 
-pattern: an error happens when computing buffer size or index in safe 
-code and an out-of-boundary memory access happens later in unsafe code." 
-There are 17 bugs that are labeled with 1 in both column "H" and column 
-"N". 
-
-Lines 684 - 690. "For 11 bugs, the effect is inside an interior unsafe 
-function. Six interior unsafe functions contain condition checks to 
-avoid buffer overflow. However, the checks do not work due to wrong 
-checking logic, inconsistent struct status, or integer overflow. For 
-three interior functions, their input parameters are used directly 
-or indirectly as an index to access a buffer, without any boundary 
-checks." The detailed labels are in columns "AA" - "AC". 
-
-Lines 692 - 694. "In four of them, null pointer dereferencing happens 
-in an interior unsafe function." The detailed labels are in column "AE".
-
-Lines 698 - 701. "Four of them use unsafe code to create an uninitialized 
-buffer and later read it using safe code. The rest initialize buffers 
-incorrectly, e.g., using memcpy with wrong input parameters." The detailed 
-labels are in columns "AG" and "AH".
-
-Lines 702 - 703. "Out of the ten invalid-free bugs, five share the 
-same (unsafe) code pattern." The detailed labels are in column "AJ". 
-
-
-Lines 728 - 731. "11 out of 14 use-after-free bugs happen because an 
-object is dropped implicitly in safe code (when its lifetime ends), 
-but a pointer to the object or to a field of the object still exists 
-and is later dereferenced in unsafe code." The detailed labels are in 
-column "AL".
-
-Lines 743 - 744. "There is one use-after-free bug whose cause and 
-effect are both in safe code." The label can be found by referring 
-to column "AM".
-
-Lines 746 - 751. "The last two bugs happen in a self-implemented vector. 
-Developers explicitly drop the underlying memory space in unsafe code 
-due to some error in condition checking. Later accesses to the vector 
-in safe code trigger an use-after-free error." The detailed labels are 
-in column "AN".
-
-Lines 752 - 754. "There are six double-free bugs. Other than two bugs 
-that are safe->unsafe and similar to traditional double-free bugs, 
-the rest are all unsafe->safe and unique to Rust." The detailed labels 
-are in columns "AP" - "AQ".
-
-Lines 779 - 780. "We examine how our collected memory-safety bugs were 
-fixed and categorize their fixing strategies into four categories." 
-The detailed strategies are labeled in columns "V" - "Y".
-
-Lines 786 - 788. "25 of these bugs were fixed by skipping unsafe code, 
-four were fixed by skipping interior unsafe code, and one skipped safe 
-code." The detailed labels are in columns "AS" - "AU". 
-
-
-
-## 6. Blocking Bugs (Section 6.1)
-
-All numbers in this section are in tab "section-6.1-blocking", unless 
-otherwise specified. 
-
-Table 3. The detailed labels are in columns "H" - "T". 
-
-Lines 866 - 870. "Failing to acquire Lock (for Mutex) or read/write 
-(for RwLock) results in thread blocking for 38 bugs, with 30 of them 
-caused by double locking, seven caused by acquiring locks in conflicting 
-orders, and one caused by forgetting to unlock when using a 
-self-implemented mutex." Bugs caused by double locks are labeled in column 
-"AC". Bugs caused by acquiring locks in conflicting orders are labeled 
-in column "AG". Bugs caused by forgetting to unlock are labeled in 
-column "AH". 
-
-
-Lines 906 - 910. "in six double-lock bugs, the first lock is in a match 
-condition and the second lock is in the corresponding match body (e.g., 
-Figure 6). In another five double-lock bugs, the first lock is in an 
-if condition, and the second lock is in the if block or the else block." 
-The detailed labels are in columns "AD" and "AE". 
-
-Lines 915 - 920. "In eight of the ten bugs related to Condvar, one thread 
-is blocked at wait() of a Condvar, while no other threads invoke notify_one() 
-or notify_all() of the same Condvar. In the other two bugs, one thread 
-is waiting for a second thread to release a lock, while the second thread 
-is waiting for the first to invoke notify_all()." The detailed labels are 
-in columns "J" and "K".
-
-Lines 923 - 924. "There are five bugs caused by blocking at receiving 
-operations." The detailed labels are in column "M". 
-
-Lines 934 - 937. "There is one bug that is caused by a thread being 
-blocked when sending to a full channel." The detailed labels are in column "N". 
-
-Lines 946 - 947. "We have one bug of this type." The label is in column "P".
-
-The detailed labels for how each bug is fixed are in columns "V" - "Z". 
-
-Lines 960 - 961. "This strategy was used for the bug of Figure 6 and 
-20 other bugs." The detailed labels are in column "AA".
-
-Lines 969 - 972. "We found 11 such usages in our studied applications. 
-Among them, nine cases perform explicit drop to avoid double lock and 
-one case is to avoid acquiring locks in conflicting orders." All these 
-cases are listed in tab "section-6.1-drop". We built a tool to search 
-these cases, and the tool can be executed in the VM using the following command:
-```
-cd ~/pldi-2020/rust-study/section-6-thread-safety-issues/section-6-1-blocking-bugs
-./run_all.sh
-```
-
-
-## 7. Non-Blocking Bugs (Section 6.2)
-
-All numbers in this section are in tab "section-6.2-non-blocking", 
-unless otherwise specified. 
-
-Table 4. Detailed labels are in columns "F" - "R". 
-
-Lines 1018 - 1019. "out of which 19 use interior-unsafe functions to 
-share data." The detailed labels for whether an unsafe function or an 
-interior unsafe function is used are in columns "N" - "O". 
-
-Lines 1052 - 1054. "To ensure lifetime covers all usages, nine bugs 
-use Arc to wrap shared data and the other six bugs use global variables 
-as shared variables." The detailed labels are in columns "T" - "X".  
-
-Lines 1067 - 1073. "17 of them do not synchronize (protect) the shared 
-memory accesses at all, and the memory is shared using unsafe code. 
-This result shows that using unsafe code to bypass Rust compiler checks 
-can severely degrade concurrency safety of Rust programs. 21 of them 
-synchronize their shared memory accesses, but there are issues in 
-the synchronization." The detailed labels are in columns "Z" - "AA". 
-
-Lines 1110 - 1111. "Improper use of interior mutability can cause 
-non-blocking bugs (13 in total in our studied set)." The detailed 
-labels are in column "AG"
-
-How to fix non-blocking bugs are labeled in columns "AJ" - "AN".
-
-
-
-## 8. Bug Detection (Section 7)
-
-Our use-after-free detector can be executed using the following 
-commands in the VM: 
-```
-cd ~/pldi-2020/rust-study/section-7-bug-detection/section-7.1-detecting-memory-bugs
-./run_uaf_detector.sh
-```
-Its detailed document can be found here:\
-https://github.com/system-pclub/rust-study/tree/master/section-7-bug-detection/section-7.1-detecting-memory-bugs/use-after-free-detector \
-All identified UAF bugs are reported in the following pull request:\
-https://gitlab.redox-os.org/redox-os/relibc/issues/159
-
-
-Our double-lock detector can be executed using the following commands in the VM:
-```
-cd section-7-bug-detection/section-7.2-detecting-concurrency-bugs/double-lock-detector
-./run_all.sh
-```
-
-Its detailed document can be found here:\
-https://github.com/system-pclub/rust-study/tree/master/section-7-bug-detection/section-7.2-detecting-concurrency-bugs/double-lock-detector
-
-Our identified bugs are reported in the following pull requests: \
-https://github.com/OpenEthereum/open-ethereum/pull/11172 \
-https://github.com/OpenEthereum/open-ethereum/pull/11175 \
-https://github.com/OpenEthereum/open-ethereum/issues/11176
+*(Screenshot available at `bugs/race_demo/race_output.png`)*

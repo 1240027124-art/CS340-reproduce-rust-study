@@ -1,0 +1,12 @@
+info: syncing channel updates for nightly-2019-08-08-aarch64-unknown-linux-gnu
+info: latest update on 2019-08-08 for version 1.38.0-nightly (ad7c55e1f 2019-08-07)
+error: some components are unavailable for download for channel 'nightly-2019-08-08-aarch64-unknown-linux-gnu': 'clippy' for target 'aarch64-unknown-linux-gnu', 'rustfmt' for target 'aarch64-unknown-linux-gnu'
+note: sometimes not all components are available in any given nightly
+help: if you don't need these components, you could try a minimal installation with:
+help:     rustup toolchain add nightly-2019-08-08-aarch64-unknown-linux-gnu --profile minimal
+help: if you require these components, please install and use the latest successfully built version,
+help: which you can find at <https://rust-lang.github.io/rustup-components-history>
+help: after determining the correct date, install it with a command such as:
+help:     rustup toolchain install nightly-2018-12-27
+help: then you can use the toolchain with commands such as:
+help:     cargo +nightly-2018-12-27 build

@@ -219,7 +219,7 @@ function parse_tock() {
     echo ${unsafe_fn_num} ${unsafe_region_num} ${unsafe_trait_num}
 }
 
-function count_apps() { 
+function count_apps() {
    g_reset
    echo "unsafe region num, unsafe fn num, unsafe trait num:"
    reset
