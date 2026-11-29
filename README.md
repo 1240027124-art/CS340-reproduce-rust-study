@@ -87,7 +87,7 @@ To adapt the 2020 PLDI paper's artifact to modern environments, we made the foll
 
 - **[Zhang Airan] [1240034584]**: Project management, README documentation, environment setup, Part B (Miri UAF demo execution), and Extension (Data Race detection).
 - **[Bu Ziqian] [1240026374]**: Executed Part A (Section 4 unsafe statistics script) and data collection.
-- **[Wang Yuhan] [1240027124]**: Literature review, visual design, and presentation slide preparation.
+- **[Wang Yuhan] [1240027124]**: Assistance Part B, literature review, visual design, and presentation slide preparation.
 - **[Zhu Linye] [1240022621]**: Critical analysis of limitations and final report writing.
 
 ## 7. Licenses and Acknowledgments
