@@ -1,0 +1,40 @@
+[PASS] Historical Rust dataset version verified
+
+===== MODULE: collections =====
+collections,10,24,0,76,130,43,173,6024,0,0
+[PASS] Region count verified
+[DONE] collections
+
+===== MODULE: io =====
+io,16,9,0,67,46,79,125,5362,0,0
+[PASS] Region count verified
+[DONE] io
+
+===== MODULE: net =====
+net,2,4,0,14,8,6,14,5547,0,0
+[PASS] Region count verified
+[DONE] net
+
+===== MODULE: os =====
+os,0,13,0,26,52,0,52,3762,0,0
+[PASS] Region count verified
+[DONE] os
+
+===== MODULE: sync =====
+sync,13,112,0,259,670,108,778,7662,0,0
+[PASS] Region count verified
+[DONE] sync
+
+===== MODULE: sys =====
+[INVALID] unsafe_block.info:321: 0,19
+sys,523,562,2,2679,3088,3399,6487,32755,1,0
+[PASS] Region count verified
+[DONE] sys
+
+===== MODULE: thread =====
+thread,8,12,0,46,65,100,165,1377,0,0
+[PASS] Region count verified
+[DONE] thread
+
+===== ALL SEVEN MODULES AUDITED =====
+Results saved to: results/section4/rust_std_loc_audit.csv

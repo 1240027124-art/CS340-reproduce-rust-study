@@ -885,8 +885,33 @@ They must not be used as the final full-libstd baseline.
     unsafe removal analysis, and interior unsafe encapsulation
     studies were not independently reproduced in this work.
 
-12. A complete reproduction from a newly provisioned clean
-    environment has not yet been verified.
+12. Independent validation was completed in a separate
+    repository clone using the historical datasets. A fully
+    automated reproduction from a newly provisioned system,
+    including all remote dataset downloads, remains unverified.
+
+## Independent Reproduction Validation
+
+The principal automated results were independently validated
+in a separate repository clone at commit 26ff06d.
+
+- All 11 historical dataset revisions were verified.
+- All nine application project statistics were reproduced.
+- Both Redox dataset scopes were reproduced.
+- All 20 Python unit tests passed.
+- The original comment remover output matched its reference
+  fixture exactly.
+- The original extraction tools returned 15 unsafe block
+  intervals and 4 unsafe function intervals on their fixtures.
+- The seven-module LOC audit reproduced the committed CSV
+  exactly, including the detection of one invalid region
+  interval.
+- The full libstd function LOC audit reproduced all eight
+  expected metrics and matched the committed CSV exactly.
+
+These checks establish reproducibility of the evaluated
+outputs, rather than universal correctness of the parsers.
+
 
 ## 16. Conclusion
 
